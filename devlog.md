@@ -8,3 +8,5 @@
 > I got the file reader in place. I tried reading a file with no newline in the end at kept the loop that also handles the last line. 
 
 > I added a small trim function and started skipping the comments and blank lines. I am keeping the original numbers so error messages can point to the right place.
+
+> I worked on splitting each assignment into name and value. Splitting at the first `=` sign keeps the rest of URL intact. I added checks for invalid names and the optional export prefix. 

@@ -15,8 +15,34 @@ trim() {
     trimmed=$s
 }
 
+parse_assignment() {
+    local line=$1
+    local LC_ALL=C
+    key= raw_value= reason=
+
+    while [[ $line == ' '* || $line == $'\t'* ]]; do
+        line=${line:1}
+    done
+    if [[ $line == 'export '* || $line == $'export\t'* ]]; then
+        line=${line:6}
+    fi
+    if [[ $line != *=* ]]; then
+        reason='E01: missing assignment'
+    fi
+
+    raw_value=${line#*=}
+    trim "${line%%=*}"
+    key=$trimmed
+    if [[ ! $key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+        key=
+        reason= 'E02: invalid variable name'
+        return 1
+    fi
+    return 0
+}
+
 parse_file() {
-    local path=$1 line line_no=0
+    local path=$1 line line_no=0 errors=0
 
     if [[ ! -f $path || ! -r $path ]]; then
         printf '%s\n' 'envlens cannot read input files' >&2
@@ -30,11 +56,19 @@ parse_file() {
         if [[ -z $trimmed || $trimmed == \#* ]]; then
             continue
         fi
-        printf '%d\n' "$line_no"
+        if parse_assignment "$line"; then
+            printf '%d: %s\n' "$line_no" "$key"
+        else
+            printf 'ERROR line %d: %s\n' "$line_no" "$reason" >&2
+            ((errors += 1))
+        fi
+        raw_value= value=
     done < "$path" || return 2
 
+    if ((errors)); then
+        return 1
+    fi
     return 0
-
 }
 
 main() {
