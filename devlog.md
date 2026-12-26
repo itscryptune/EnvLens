@@ -10,3 +10,5 @@
 > I added a small trim function and started skipping the comments and blank lines. I am keeping the original numbers so error messages can point to the right place.
 
 > I worked on splitting each assignment into name and value. Splitting at the first `=` sign keeps the rest of URL intact. I added checks for invalid names and the optional export prefix. 
+
+> I started parsing unquoted values. A hash can be part of a value so i don't treat every hash as a comment. I used the examples in `.scratch/plain.env` to check the different. Not commiting the `.scratch/` folder yet.

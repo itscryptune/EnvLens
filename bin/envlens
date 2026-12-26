@@ -15,6 +15,35 @@ trim() {
     trimmed=$s
 }
 
+parse_value()  {
+    local raw=$1 i ch previous_space=0
+    value= reason= quoted=
+    
+    trim "$raw"
+    if [[ $trimmed == \"* || $trimmed == \'* ]]; then
+        reason='E03: quoted values not supported yet'
+        return 1
+    fi
+    for ((i=0; i<${#raw}; i++)); do
+        ch=${raw:i:1}
+        if [[ $ch == '#' && $previous_space == 1 ]]; then
+            raw=${raw:0:i}
+            break
+        fi
+        if [[ $ch == '"' || $ch == "'" ]]; then
+            reason='E04: unexpected quote'
+            return 1
+        fi
+        previous_space=0
+        if [[ $ch == ' ' || $ch == $'\t' ]]; then
+            previous_space=1
+        fi
+    done
+    trim "$raw"
+    value=$trimmed
+    return 0
+}
+
 parse_assignment() {
     local line=$1
     local LC_ALL=C
@@ -38,7 +67,7 @@ parse_assignment() {
         reason= 'E02: invalid variable name'
         return 1
     fi
-    return 0
+    parse_value "$raw_value"
 }
 
 parse_file() {
