@@ -12,3 +12,5 @@
 > I worked on splitting each assignment into name and value. Splitting at the first `=` sign keeps the rest of URL intact. I added checks for invalid names and the optional export prefix. 
 
 > I started parsing unquoted values. A hash can be part of a value so i don't treat every hash as a comment. I used the examples in `.scratch/plain.env` to check the different. Not commiting the `.scratch/` folder yet.
+
+> I added support for single quoted values. I also added a check for anything left after the closing quote. 
