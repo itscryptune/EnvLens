@@ -4,8 +4,19 @@ usage() {
     printf '%s\n' 'Usage: envlens [inspect FILE |--help | --version]'
 }
 
+trim() {
+    local s=$1
+    while [[ $s == ' '* || $s == $'\t'* ]]; do
+        s=${s:1}
+    done
+    while [[ $s == *' ' || $s == *$'\t' ]]; do
+        s=${s:0:${#s}-1}
+    done
+    trimmed=$s
+}
+
 parse_file() {
-    local path=$1 line line_no
+    local path=$1 line line_no=0
 
     if [[ ! -f $path || ! -r $path ]]; then
         printf '%s\n' 'envlens cannot read input files' >&2
@@ -14,6 +25,11 @@ parse_file() {
 
     while IFS= read -r line || [[ -n $line ]]; do
         ((line_no += 1 ))
+        line=${line%$'\r'}
+        trim "$line"
+        if [[ -z $trimmed || $trimmed == \#* ]]; then
+            continue
+        fi
         printf '%d\n' "$line_no"
     done < "$path" || return 2
 
