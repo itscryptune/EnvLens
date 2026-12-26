@@ -18,3 +18,5 @@
 > I added support for double quoted values and the two escapes needed for them. There are separate tests for a literal backslash, an escaped quote and a quote that never closes.
 
 > I added basic types to the parser instead of printing the values. I used `0123` with and without quotes to check that a quoted number stays a string.
+
+> I am storing the names, types and line numbers now. I kept the first occurance of a key and added an error for duplicates. I also checked that parsing another file starts with fresh counts.

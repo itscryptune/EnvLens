@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+declare -a keys=()
+declare -A first_line=() types=()
+assignment=0
+errors=0
+warnings=0
+
 usage() {
     printf '%s\n' 'Usage: envlens [inspect FILE |--help | --version]'
 }
@@ -32,7 +38,7 @@ valid_tail() {
     return 1
 }
 
-parse_value()  {
+parse_value() {
     local raw=$1 i ch previous_space=0
     value= reason= quoted=
     
@@ -137,8 +143,28 @@ infer_type() {
     fi
 }
 
+diagnostic() {
+    local severity=$1 line_no=$2 key=$3 message=$4
+    if [[ $severity == ERROR ]]; then
+        ((errors += 1))
+    else
+        ((warnings += 1))
+    fi
+    if [[ -n $key ]]; then
+        printf '%s line %d: %s: %s\n' "$severity" "$line_no" "$key" "$message" >&2
+    else
+        printf '%s line %d: %s\n' "$severity" "$line_no" "$message" >&2
+    fi
+}
+
 parse_file() {
-    local path=$1 line line_no=0 errors=0
+    local path=$1 warn_empty=${2:-yes} line line_no=0 
+    keys=()
+    first_line=()
+    types=()
+    assignments=0
+    errors=0
+    warnings=0
 
     if [[ ! -f $path || ! -r $path ]]; then
         printf '%s\n' 'envlens cannot read input files' >&2
@@ -153,14 +179,28 @@ parse_file() {
             continue
         fi
         if parse_assignment "$line"; then
+            ((assignments += 1))
             infer_type
-            printf '%d: %s %s\n' "$line_no" "$key" "$kind"
+            if [[ -n ${first_line[$key]+x} ]]; then
+                diagnostic ERROR "$line_no" "$key" \
+                    "E06: duplicate key (first line ${first_line[$key]})"
+            else
+                keys+=("$key")
+                first_line[$key]=$line_no
+                types[$key]=$kind
+                printf '%d: %s %s\n' "$line_no" "$key" "$kind"
+                if [[ $warn_empty == yes && $kind == empty ]]; then
+                    diagnostic WARN "$line_no" "$key" 'W01: empty value'
+                fi
+            fi
         else
-            printf 'ERROR line %d: %s\n' "$line_no" "$reason" >&2
-            ((errors += 1))
+            diagnostic ERROR "$line_no" '' "$reason"
         fi
         raw_value= value=
     done < "$path" || return 2
+
+    printf '%d keys | %d assignments | %d errors | %d warnings\n' \
+        "${#keys[@]}" "$assignments" "$errors" "$warnings"
 
     if ((errors)); then
         return 1
