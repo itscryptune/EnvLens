@@ -7,7 +7,7 @@ errors=0
 warnings=0
 
 usage() {
-    printf '%s\n' 'Usage: envlens [inspect FILE |--help | --version]'
+    printf '%s\n' 'Usage: envlens [inspect FILE |check FILE |--help | --version]'
 }
 
 trim() {
@@ -207,7 +207,7 @@ inspect_file() {
     local path=$1 rc name width=3
     parse_file "$path" yes
     rc=$?
-    if ((rc==2)); then
+    if ((rc == 2)); then
         return 2
     fi
     for name in "${keys[@]}"; do
@@ -225,16 +225,32 @@ inspect_file() {
     return "$rc"
 }
 
+check_file() {
+    local path=$1 rc
+    parse_file "$path" yes
+    rc=$?
+    if ((rc == 2)); then
+        return 2
+    fi
+    printf '%d issues: %d errors, %d warnings\n' \
+        "$((errors + warnings))" "$errors" "$warnings"
+    return "$rc"   
+}
+
 main() {
     case "${1-}" in
         --help|-h|"") usage ;;
         --version) printf '%s\n' 'EnvLens v0.1.0' ;;
-        inspect) 
+        inspect|check) 
             if [[ $# != 2 ]]; then
                 usage >&2
                 return 2
             fi
-            inspect_file "$2"
+            if [[ $1 == inspect ]]; then
+                inspect_file "$2"
+            else 
+                check_file "$2"
+            fi
             ;;
         *) printf '%s\n' 'envlens: unknown command' >&2; return 2 ;;
     esac

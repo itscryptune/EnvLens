@@ -22,3 +22,5 @@
 > I am storing the names, types and line numbers now. I kept the first occurance of a key and added an error for duplicates. I also checked that parsing another file starts with fresh counts.
 
 > I moved the output into `inspect_file` so the parser doesn't have to build the table. The table shows the names, types and line numbers without showing values.
+
+> I added the `check` command. It uses the same parser or inspect, but gives a short summary instead of table. I checked stdout and stderr separately.
