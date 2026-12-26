@@ -20,3 +20,5 @@
 > I added basic types to the parser instead of printing the values. I used `0123` with and without quotes to check that a quoted number stays a string.
 
 > I am storing the names, types and line numbers now. I kept the first occurance of a key and added an error for duplicates. I also checked that parsing another file starts with fresh counts.
+
+> I moved the output into `inspect_file` so the parser doesn't have to build the table. The table shows the names, types and line numbers without showing values.

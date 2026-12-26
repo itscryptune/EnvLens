@@ -2,7 +2,7 @@
 
 declare -a keys=()
 declare -A first_line=() types=()
-assignment=0
+assignments=0
 errors=0
 warnings=0
 
@@ -41,7 +41,7 @@ valid_tail() {
 parse_value() {
     local raw=$1 i ch previous_space=0
     value= reason= quoted=
-    
+
     trim "$raw"
     local s=$trimmed
     if [[ $s == \'* ]]; then
@@ -56,7 +56,7 @@ parse_value() {
         reason='E03: unterminated quoted value'
         return 1
     fi
-        if [[ $s == \"* ]]; then
+    if [[ $s == \"* ]]; then
         quoted=1
         for ((i=1; i<${#s}; i++)); do
             ch=${s:i:1}
@@ -188,7 +188,6 @@ parse_file() {
                 keys+=("$key")
                 first_line[$key]=$line_no
                 types[$key]=$kind
-                printf '%d: %s %s\n' "$line_no" "$key" "$kind"
                 if [[ $warn_empty == yes && $kind == empty ]]; then
                     diagnostic WARN "$line_no" "$key" 'W01: empty value'
                 fi
@@ -198,14 +197,32 @@ parse_file() {
         fi
         raw_value= value=
     done < "$path" || return 2
-
-    printf '%d keys | %d assignments | %d errors | %d warnings\n' \
-        "${#keys[@]}" "$assignments" "$errors" "$warnings"
-
     if ((errors)); then
         return 1
     fi
     return 0
+}
+
+inspect_file() {
+    local path=$1 rc name width=3
+    parse_file "$path" yes
+    rc=$?
+    if ((rc==2)); then
+        return 2
+    fi
+    for name in "${keys[@]}"; do
+        if ((${#name} > width)); then
+            width=${#name}
+        fi
+    done
+    printf '%-*s %-8s %4s\n' "$width" KEY TYPE LINE
+    for name in "${keys[@]}"; do
+        printf "%-*s %-8s %4d\n" "$width" "$name" "${types[$name]}" "${first_line[$name]}"
+    done
+    printf '\n%d keys | %d assignments | %d errors | %d warnings\n' \
+        "${#keys[@]}" "$assignments" "$errors" "$warnings"
+    printf '%s\n' 'Values hidden'
+    return "$rc"
 }
 
 main() {
@@ -217,7 +234,7 @@ main() {
                 usage >&2
                 return 2
             fi
-            parse_file "$2"
+            inspect_file "$2"
             ;;
         *) printf '%s\n' 'envlens: unknown command' >&2; return 2 ;;
     esac
