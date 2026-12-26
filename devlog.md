@@ -14,3 +14,5 @@
 > I started parsing unquoted values. A hash can be part of a value so i don't treat every hash as a comment. I used the examples in `.scratch/plain.env` to check the different. Not commiting the `.scratch/` folder yet.
 
 > I added support for single quoted values. I also added a check for anything left after the closing quote. 
+
+> I added support for double quoted values and the two escapes needed for them. There are separate tests for a literal backslash, an escaped quote and a quote that never closes.

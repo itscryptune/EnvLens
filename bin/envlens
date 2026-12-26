@@ -51,7 +51,28 @@ parse_value()  {
         return 1
     fi
     if [[ $s == \"* ]]; then
-        reason='E03: quoted values not supported yet'
+        quoted=1
+        for ((i=1; i<${#s}; i++)); do
+            ch=${s:i:1}
+            if [[ $ch == "" ]]; then
+                valid_tail "${s:i+1}"
+                return $?
+            fi
+            if [[ $ch == '\' ]]; then
+                ((i += 1))
+                if ((i>= ${#s})); then
+                    reason='E03: unterminated quoted value'
+                    return 1
+            fi
+            ch=${s:i:1}
+            if [[ $ch != '"' && $ch != '\' ]]; then
+                reason='E05: unsupported escape'
+                return 1
+            fi
+        fi
+        value+=$ch
+        done
+        reason='E03: unterminated quoted value'
         return 1
     fi
     for ((i=0; i<${#raw}; i++)); do
