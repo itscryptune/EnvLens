@@ -16,3 +16,5 @@
 > I added support for single quoted values. I also added a check for anything left after the closing quote. 
 
 > I added support for double quoted values and the two escapes needed for them. There are separate tests for a literal backslash, an escaped quote and a quote that never closes.
+
+> I added basic types to the parser instead of printing the values. I used `0123` with and without quotes to check that a quoted number stays a string.

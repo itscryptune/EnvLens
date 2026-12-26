@@ -50,27 +50,27 @@ parse_value()  {
         reason='E03: unterminated quoted value'
         return 1
     fi
-    if [[ $s == \"* ]]; then
+        if [[ $s == \"* ]]; then
         quoted=1
         for ((i=1; i<${#s}; i++)); do
             ch=${s:i:1}
-            if [[ $ch == "" ]]; then
+            if [[ $ch == '"' ]]; then
                 valid_tail "${s:i+1}"
                 return $?
             fi
             if [[ $ch == '\' ]]; then
                 ((i += 1))
-                if ((i>= ${#s})); then
+                if ((i >= ${#s})); then
                     reason='E03: unterminated quoted value'
                     return 1
+                fi
+                ch=${s:i:1}
+                if [[ $ch != '"' && $ch != '\' ]]; then
+                    reason='E05: unsupported escape'
+                    return 1
+                fi
             fi
-            ch=${s:i:1}
-            if [[ $ch != '"' && $ch != '\' ]]; then
-                reason='E05: unsupported escape'
-                return 1
-            fi
-        fi
-        value+=$ch
+            value+=$ch
         done
         reason='E03: unterminated quoted value'
         return 1
@@ -122,6 +122,21 @@ parse_assignment() {
     parse_value "$raw_value"
 }
 
+infer_type() {
+    local LC_ALL=C
+    if [[ -z $value ]]; then
+        kind=empty
+    elif [[ $quoted == 1 ]]; then
+        kind=string
+    elif [[ $value == true || $value == false ]]; then
+        kind=boolean
+    elif [[ $value =~ ^[+-]?[0-9]+$ ]]; then
+        kind=integer
+    else
+        kind=string
+    fi
+}
+
 parse_file() {
     local path=$1 line line_no=0 errors=0
 
@@ -138,7 +153,8 @@ parse_file() {
             continue
         fi
         if parse_assignment "$line"; then
-            printf '%d: %s\n' "$line_no" "$key"
+            infer_type
+            printf '%d: %s %s\n' "$line_no" "$key" "$kind"
         else
             printf 'ERROR line %d: %s\n' "$line_no" "$reason" >&2
             ((errors += 1))
