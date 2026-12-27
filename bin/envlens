@@ -256,7 +256,33 @@ compare_files() {
     if ((actual_rc == 1 || template_rc == 1)); then
         return 1
     fi 
-    printf '%d actual | %d template\n' "${#actual_keys[@]}" "${#keys[@]}"
+    
+    local shared=0 missing=0 empty=0 extra=0
+    for name in "${keys[@]}"; do
+        if [[ -z ${actual_types[$name]+x} ]]; then
+            printf 'MISSING %s\n' "$name"
+            ((missing += 1))
+        else
+            ((shared += 1))
+            if [[ ${actual_types[$name]} == empty ]]; then
+                printf 'EMPTY   %s\n' "$name"
+                ((empty += 1))
+            fi
+        fi
+    done
+    for name in "${actual_keys[@]}"; do
+        if [[ -z ${types[$name]+x} ]]; then
+            printf 'EXTRA   %s\n' "$name"
+            ((extra += 1))
+        fi
+    done
+    printf '\n%d shared | %d missing | %d empty | %d extra\n' \
+        "$shared" "$missing" "$empty" "$extra"
+    if ((missing || empty)); then
+        printf '%s\n' 'Result: FAIL'
+        return 1
+    fi
+    printf '%s\n' 'Result: OK'
     return 0
 }
 

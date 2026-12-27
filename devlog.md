@@ -26,3 +26,5 @@
 > I added the `check` command. It uses the same parser or inspect, but gives a short summary instead of table. I checked stdout and stderr separately.
 
 > I started compare by reading the actual file and the template separately. I kept a copy of the first result before parsing the second file. Empty values in the template are fine.
+
+> I added the actual comparison. It now checks for missing names, empty values and extra keys. I made a small pair of files to check the extra only case too.
