@@ -7,9 +7,20 @@ errors=0
 warnings=0
 
 usage() {
-    printf '%s\n' 'Usage: envlens [--strict] [--no-color] COMMAND [--] [FILE] [TEMPLATE]' \
-        'Commands: inspect, check, compare, keys' \
-        'Other options: --help, --version'
+    printf '%s\n' 'Usage: envlens [OPTIONS] COMMAND [--] [FILE] [TEMPLATE]' \
+        'Inspect and validate .env files without exposing their values.' \
+        '   ' \
+        'Commands:' \
+        '   inspect [FILE]              show variable name, types and line numbers' \
+        '   check [FILE]                check for erros and warnings' \
+        '   compare [FILE] [TEMPLATE]   find missing, empty and extra variable' \
+        '   keys [FILE]                 list variable names' \
+        '   ' \
+        'Options:' \
+        '   --strict                    treat warning and extra variables as failures' \
+        '   --no-color                  use plain text output' \
+        '   -h, --help                  show help message' \
+        '   --version                   show version' 
 }
 
 trim() {

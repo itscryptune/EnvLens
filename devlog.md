@@ -38,3 +38,5 @@
 > I made a small test runner in bash. It checks tge exit status and captures `stdout` and `stderr` in separate files. I can now rerun the same checks without typing every command again.
 
 > I build a installer `install.sh` for `~/.local/bin`.
+
+> I updated the help message.
