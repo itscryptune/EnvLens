@@ -24,3 +24,5 @@
 > I moved the output into `inspect_file` so the parser doesn't have to build the table. The table shows the names, types and line numbers without showing values.
 
 > I added the `check` command. It uses the same parser or inspect, but gives a short summary instead of table. I checked stdout and stderr separately.
+
+> I started compare by reading the actual file and the template separately. I kept a copy of the first result before parsing the second file. Empty values in the template are fine.

@@ -7,7 +7,7 @@ errors=0
 warnings=0
 
 usage() {
-    printf '%s\n' 'Usage: envlens [inspect FILE |check FILE |--help | --version]'
+    printf '%s\n' 'Usage: envlens [inspect FILE |check FILE | compare FILE TEMPLATE | --help | --version]'
 }
 
 trim() {
@@ -237,6 +237,29 @@ check_file() {
     return "$rc"   
 }
 
+compare_files() {
+    local actual=$1 template=$2 actual_rc template_rc name
+    local -a actual_keys=()
+    local -A actual_types=()
+
+    parse_file "$actual" no
+    actual_rc=$?
+    actual_keys=("${keys[@]}")
+    for name in "${actual_keys[@]}"; do
+        actual_types[$name]=${types[$name]}
+    done
+    parse_file "$template" no
+    template_rc=$?
+    if ((actual_rc == 2 || template_rc == 2)); then
+        return 2
+    fi
+    if ((actual_rc == 1 || template_rc == 1)); then
+        return 1
+    fi 
+    printf '%d actual | %d template\n' "${#actual_keys[@]}" "${#keys[@]}"
+    return 0
+}
+
 main() {
     case "${1-}" in
         --help|-h|"") usage ;;
@@ -251,6 +274,13 @@ main() {
             else 
                 check_file "$2"
             fi
+            ;;
+        compare)
+            if [[ $# != 3 ]]; then
+                usage >&2
+                return 2
+            fi
+            compare_files "$2" "$3"
             ;;
         *) printf '%s\n' 'envlens: unknown command' >&2; return 2 ;;
     esac
