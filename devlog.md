@@ -40,3 +40,5 @@
 > I build a installer `install.sh` for `~/.local/bin`.
 
 > I updated the help message.
+
+> I created `README.md`.
