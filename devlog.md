@@ -42,3 +42,5 @@
 > I updated the help message.
 
 > I created `README.md`.
+
+> I am preparing the first release v0.1.0 on Github.
