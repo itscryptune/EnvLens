@@ -30,3 +30,5 @@
 > I added the actual comparison. It now checks for missing names, empty values and extra keys. I made a small pair of files to check the extra only case too.
 
 > I added the default file paths so i don't have to type `.env` every time. The template is looked up next to the actual file. I also checked paths with spaces and paths starting with a dash.
+
+> I added keys so i can use the names in other scripts. Strict mode now treats warning as failures. I checked that keys doesn't leave partial output on a failed check.

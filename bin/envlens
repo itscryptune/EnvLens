@@ -7,7 +7,9 @@ errors=0
 warnings=0
 
 usage() {
-    printf '%s\n' 'Usage: envlens inspect [FILE] | check [FILE] | compare [FILE] [TEMPLATE] | --help | --version'
+    printf '%s\n' 'Usage: envlens [--strict] [--no-color] COMMAND [--] [FILE] [TEMPLATE]' \
+        'Commands: inspect, check, compare, keys' \
+        'Other options: --help, --version'
 }
 
 trim() {
@@ -207,6 +209,9 @@ inspect_file() {
     local path=$1 rc name width=3
     parse_file "$path" yes
     rc=$?
+    if ((rc == 0 && ${strict:-0} && warnings)); then
+        rc=1
+    fi
     if ((rc == 2)); then
         return 2
     fi
@@ -229,6 +234,9 @@ check_file() {
     local path=$1 rc
     parse_file "$path" yes
     rc=$?
+    if ((rc == 0 && ${strict:-0} && warnings)); then
+        rc=1
+    fi
     if ((rc == 2)); then
         return 2
     fi
@@ -278,7 +286,7 @@ compare_files() {
     done
     printf '\n%d shared | %d missing | %d empty | %d extra\n' \
         "$shared" "$missing" "$empty" "$extra"
-    if ((missing || empty)); then
+    if ((missing || empty || (${strict:-0} && extra))); then
         printf '%s\n' 'Result: FAIL'
         return 1
     fi
@@ -286,15 +294,55 @@ compare_files() {
     return 0
 }
 
+keys_file() {
+    local path=$1 rc name
+    parse_file "$path"
+    rc=$?
+    if ((rc == 0 && ${strict:-0} && warnings)); then
+        rc=1
+    fi
+    if ((rc)); then
+        return "$rc"
+    fi
+    for name in "${keys[@]}"; do
+        printf '%s\n' "$name"
+    done
+    return 0
+}
+
 main() {
     local cmd=${1-} path template
-    if [[ -z $cmd || $cmd == --help || $cmd == -h ]]; then
+    strict=0 
+    no_color=0
+    if (($# == 0)); then
         usage
         return 0
-    elif [[ $cmd == --version ]]; then
-        printf '%s\n' 'EnvLens v0.1.0'
-        return 0
     fi
+    while (($#)); do
+        case "$1" in
+            --strict) strict=1; shift ;;
+            --no-color) no_color=1; shift ;;
+            --help|-h|--version)
+                if (($# != 1 || strict || no_color)); then
+                    usage >&2
+                    return 2
+                fi
+                if  [[ $1 == --help || $1 == -h ]]; then
+                    usage
+                else
+                    printf '%s\n' 'EnvLens v0.1.0'
+                fi
+                return 0
+                ;;
+            -*) usage >&2; return 2 ;;
+            *) break ;;
+        esac
+    done
+    if (($# == 0)); then
+        usage >&2
+        return 2
+    fi
+    cmd=$1
     shift
     if [[ ${1-} == -- ]]; then
         shift
@@ -308,17 +356,17 @@ main() {
         done
     fi
     case "$cmd" in
-        inspect|check) 
+        inspect|check|keys) 
             if (($# > 1)); then
                 usage >&2
                 return 2
             fi
             path=${1:-.env}
-            if [[ $cmd == inspect ]]; then
-                inspect_file "$path"
-            else 
-                check_file "$path"
-            fi
+            case "$cmd" in
+                inspect) inspect_file "$path" ;;
+                check) check_file "$path" ;;
+                keys) keys_file "$path" ;;
+            esac
             ;;
         compare)
             if (($# > 2)); then
