@@ -7,7 +7,7 @@ errors=0
 warnings=0
 
 usage() {
-    printf '%s\n' 'Usage: envlens [inspect FILE |check FILE | compare FILE TEMPLATE | --help | --version]'
+    printf '%s\n' 'Usage: envlens inspect [FILE] | check [FILE] | compare [FILE] [TEMPLATE] | --help | --version'
 }
 
 trim() {
@@ -287,26 +287,47 @@ compare_files() {
 }
 
 main() {
-    case "${1-}" in
-        --help|-h|"") usage ;;
-        --version) printf '%s\n' 'EnvLens v0.1.0' ;;
-        inspect|check) 
-            if [[ $# != 2 ]]; then
+    local cmd=${1-} path template
+    if [[ -z $cmd || $cmd == --help || $cmd == -h ]]; then
+        usage
+        return 0
+    elif [[ $cmd == --version ]]; then
+        printf '%s\n' 'EnvLens v0.1.0'
+        return 0
+    fi
+    shift
+    if [[ ${1-} == -- ]]; then
+        shift
+    else
+        local arg
+        for arg in "$@"; do
+            if [[ $arg == -* ]]; then
                 usage >&2
                 return 2
             fi
-            if [[ $1 == inspect ]]; then
-                inspect_file "$2"
+        done
+    fi
+    case "$cmd" in
+        inspect|check) 
+            if (($# > 1)); then
+                usage >&2
+                return 2
+            fi
+            path=${1:-.env}
+            if [[ $cmd == inspect ]]; then
+                inspect_file "$path"
             else 
-                check_file "$2"
+                check_file "$path"
             fi
             ;;
         compare)
-            if [[ $# != 3 ]]; then
+            if (($# > 2)); then
                 usage >&2
                 return 2
             fi
-            compare_files "$2" "$3"
+            path=${1:-.env}
+            template=${2:-$(dirname -- "$path")/.env.example}
+            compare_files "$path" "$template"
             ;;
         *) printf '%s\n' 'envlens: unknown command' >&2; return 2 ;;
     esac
