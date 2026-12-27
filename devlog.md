@@ -44,3 +44,5 @@
 > I created `README.md`.
 
 > I am preparing the first release v0.1.0 on Github.
+
+> I decided to commit the `.scratch/` folder and files i used for small experiments and other during development and kept it out of git till now. commiting them to github for reference. 

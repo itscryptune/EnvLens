@@ -1,6 +1,9 @@
-.scratch/
+.scratch/*
 .vscode/
 *.log
 .env
 .env.*
 *.env.local
+!.scratch/*.sh
+!.scratch/*.env
+!.scratch/*.env.example
