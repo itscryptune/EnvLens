@@ -34,3 +34,5 @@
 > I added keys so i can use the names in other scripts. Strict mode now treats warning as failures. I checked that keys doesn't leave partial output on a failed check.
 
 > I checked how the parser handles input that looks like a shell command. I also tested a named pipe and made sure normal input files aren't changed.
+
+> I made a small test runner in bash. It checks tge exit status and captures `stdout` and `stderr` in separate files. I can now rerun the same checks without typing every command again.
